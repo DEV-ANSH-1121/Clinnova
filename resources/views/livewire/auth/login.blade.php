@@ -1,59 +1,83 @@
-<x-layouts.auth>
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+@php
+    $layout = $layout ?? 'layouts.auth-login';
+@endphp
+
+@extends($layout)
+
+@section('content')
+    <div class="kt-card-body p-10">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold mb-2 text-gray-900 dark:text-white">{{ __('Log in to your account') }}</h1>
+            <p class="text-gray-600 dark:text-gray-400">{{ __('Enter your email and password below to log in') }}</p>
+        </div>
 
         <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+        @if (session('status'))
+            <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+                {{ session('status') }}
+            </div>
+        @endif
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
+        <!-- Validation Errors -->
+        @if ($errors->any())
+            <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                <ul class="list-disc list-inside">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('login') }}" class="space-y-6">
             @csrf
 
             <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    {{ __('Email address') }}
+                </label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
+                    autocomplete="email"
+                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition"
+                    placeholder="email@example.com" />
+            </div>
 
             <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
-
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    {{ __('Password') }}
+                </label>
+                <input id="password" name="password" type="password" required autocomplete="current-password"
+                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition"
+                    placeholder="{{ __('Password') }}" />
                 @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
+                    <div class="mt-2 text-end">
+                        <a href="{{ route('password.request') }}"
+                            class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400">
+                            {{ __('Forgot your password?') }}
+                        </a>
+                    </div>
                 @endif
             </div>
 
             <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
+            <div class="flex items-center">
+                <input id="remember" name="remember" type="checkbox"
+                    class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    {{ old('remember') ? 'checked' : '' }} />
+                <label for="remember" class="ms-2 text-sm text-gray-700 dark:text-gray-300">
+                    {{ __('Remember me') }}
+                </label>
+            </div>
 
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
+            <!-- Submit Button -->
+            <div>
+                <button type="submit"
+                    class="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 font-semibold transition shadow-md hover:shadow-lg">
                     {{ __('Log in') }}
-                </flux:button>
+                </button>
             </div>
         </form>
-
-        @if (Route::has('register'))
-            <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-                <span>{{ __('Don\'t have an account?') }}</span>
-                <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-            </div>
-        @endif
     </div>
-</x-layouts.auth>
+@endsection
